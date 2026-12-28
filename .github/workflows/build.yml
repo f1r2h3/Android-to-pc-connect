@@ -1,0 +1,27 @@
+name: Build apps
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pyinstaller==6.10.0
+      - run: pyinstaller --onefile --noconsole --name MyFiles --paths . pc/app.py
+      - uses: actions/upload-artifact@v4
+        with: {name: MyFiles-Windows, path: dist/MyFiles.exe}
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - run: cp myfiles.py android/app/src/main/python/
+      - run: gradle -p android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: MyFiles-Android, path: android/app/build/outputs/apk/debug/app-debug.apk}
